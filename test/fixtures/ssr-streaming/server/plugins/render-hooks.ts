@@ -30,4 +30,15 @@ export default defineNitroPlugin((nitro) => {
     if (event.url.pathname !== '/hooks') { return }
     ctx.html += '<!--render:document-->'
   })
+
+  // a hook failing after the shell has flushed, which the render can only report through the payload
+  nitro.hooks.hook('render:html:close', (ctx, { event }) => {
+    if (event.url.pathname !== '/error-in-hook') { return }
+    throw Object.assign(new Error('[GET] "http://internal-api:8080/secrets": 502 Bad Gateway'), {
+      name: 'FetchError',
+      status: 502,
+      statusText: 'Bad Gateway',
+      data: { token: 'upstream-secret' },
+    })
+  })
 })
