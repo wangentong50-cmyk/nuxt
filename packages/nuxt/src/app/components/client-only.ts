@@ -24,7 +24,10 @@ function createPlaceholder (el?: RendererNode | null) {
 }
 
 // Reuse the placeholder already rendered: a new static vnode would not carry the element in production.
-function renderPlaceholder (instance: ComponentInternalInstance) {
+function renderPlaceholder (instance: ComponentInternalInstance | null) {
+  if (!instance) {
+    return createPlaceholder()
+  }
   return instance.isMounted ? instance.subTree : createPlaceholder(instance.vnode.el)
 }
 
